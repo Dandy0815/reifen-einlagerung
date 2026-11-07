@@ -215,3 +215,14 @@ button, .tab, .chip, .qchip { -webkit-tap-highlight-color: transparent; touch-ac
 .slog li { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 13.5px; padding: 6px 0; border-bottom: 1px solid var(--line); }
 .slog .t { font: 12px var(--mono); color: var(--muted); }
 .slog .x { overflow-wrap: anywhere; flex: 1 1 140px; }
+
+/* Spaltenlinien */
+.cutbox{margin:10px 0 12px}
+.ruler{position:relative;height:84px;border:1px solid var(--line);border-radius:8px;background:var(--code);overflow:hidden;touch-action:manipulation;cursor:crosshair;user-select:none}
+.ruler svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.ruler svg rect{fill:var(--muted);opacity:.45}
+.ruler .colno{position:absolute;bottom:4px;transform:translateX(-50%);font-size:12px;font-weight:600;color:var(--ink);pointer-events:none}
+.ruler .cut{position:absolute;top:0;bottom:0;width:44px;margin-left:-22px;touch-action:none;cursor:ew-resize}
+.ruler .cut::before{content:"";position:absolute;left:21px;top:0;bottom:0;width:2px;background:var(--accent)}
+.ruler .cut button{position:absolute;left:6px;top:2px;width:32px;height:32px;border-radius:16px;border:1px solid var(--accent);background:var(--surface);color:var(--accent);font-size:18px;line-height:1;padding:0;cursor:pointer}
+.mapctl label.num[hidden], .cutbox[hidden] { display: none; }

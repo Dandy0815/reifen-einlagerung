@@ -75,6 +75,12 @@
         <div class="mapctl">
           <label class="num">Zeilen oben überspringen <input type="number" id="skipTop" min="0" max="500" value="0"></label>
           <label class="num">Mindestens <input type="number" id="minCells" min="1" max="30" value="2"> Zellen pro Zeile</label>
+          <label class="num" id="modeBox">Spalten trennen nach
+            <select id="colMode" aria-label="Spalten trennen nach">
+              <option value="lines">Spaltenlinien (selbst einstellbar)</option>
+              <option value="gap">Abstand zwischen Wörtern</option>
+            </select>
+          </label>
           <label class="num" id="gapBox">Zellen trennen ab <input type="number" id="gap" min="1" max="60" value="8"> pt Abstand</label>
           <label class="num" id="splitBox">Trennung
             <select id="splitMode" aria-label="Trennung">
@@ -87,6 +93,14 @@
             </select>
           </label>
           <button class="btn small" id="autoMap" type="button">Automatisch zuordnen</button>
+        </div>
+        <div class="cutbox" id="cutBox" hidden>
+          <p class="hint"><strong>Spaltenlinien:</strong> Tippen Sie in den Streifen, um eine Linie zu setzen. Linie ziehen verschiebt sie, das × löscht sie. Die Zahlen zeigen die Spalten der Tabelle darunter.</p>
+          <div class="ruler" id="ruler" role="group" aria-label="Spaltenlinien"></div>
+          <div class="row" style="margin-top:8px">
+            <button class="btn small" id="cutAuto" type="button">Linien automatisch setzen</button>
+            <button class="btn small" id="cutClear" type="button">Alle Linien löschen</button>
+          </div>
         </div>
         <div class="tbl-wrap"><table class="maptbl" id="mapTbl"></table></div>
         <div class="row" style="margin-top:10px">

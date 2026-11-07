@@ -254,7 +254,7 @@ $('saveFields').addEventListener('click', () => {
 
 /* ---------- Einlesen ---------- */
 function resetEx() {
-  S.ex = { kind: '', name: '', lines: [], text: '', map: [], rows: [], pages: 0, chars: 0 };
+  S.ex = { kind: '', name: '', lines: [], text: '', map: [], rows: [], pages: 0, chars: 0, cuts: [], colMode: 'lines' };
   $('review').hidden = true; $('mapBox').hidden = true; $('fileInfo').hidden = true;
   setMsg('mapMsg', ''); setMsg('rvMsg', '');
 }
@@ -305,11 +305,110 @@ function sourceReady() {
   else items.push(['Zeichen', nf(e.chars)]);
   $('fileInfo').innerHTML = items.map(p => '<div><dt>' + p[0] + '</dt><dd>' + esc(p[1]) + '</dd></div>').join('');
   $('fileInfo').hidden = false;
-  $('gapBox').hidden = e.kind !== 'pdf'; $('splitBox').hidden = e.kind === 'pdf';
+  if (e.kind === 'pdf') {
+    e.cuts = autoCuts(); e.colMode = e.cuts.length ? 'lines' : 'gap'; $('colMode').value = e.colMode;
+  }
+  syncModeBoxes();
   autoMap(); renderMap();
 }
+
+/* Spaltenlinien für PDF */
+function pdfExtent() {
+  let a = 1e9, b = 0;
+  S.ex.lines.forEach(l => l.forEach(i => { a = Math.min(a, i.x); b = Math.max(b, i.x + i.w); }));
+  if (a > b) { a = 0; b = 600; }
+  return [Math.floor(a), Math.ceil(b)];
+}
+function coverage() {
+  const [x0, x1] = pdfExtent(), n = Math.max(1, x1 - x0 + 1), cov = new Array(n).fill(0);
+  S.ex.lines.forEach(l => {
+    const seen = new Uint8Array(n);
+    l.forEach(i => { for (let x = Math.max(0, Math.floor(i.x - x0)); x <= Math.min(n - 1, Math.ceil(i.x + i.w - x0)); x++) seen[x] = 1; });
+    for (let x = 0; x < n; x++) cov[x] += seen[x];
+  });
+  return { x0, x1, n, cov };
+}
+function autoCuts() {
+  const { x0, n, cov } = coverage();
+  const nl = S.ex.lines.length, thr = nl >= 5 ? Math.max(1, Math.floor(nl * 0.04)) : 0, cuts = [];
+  let s = -1;
+  for (let x = 0; x <= n; x++) {
+    const free = x < n && cov[x] <= thr;
+    if (free && s < 0) s = x;
+    if (!free && s >= 0) { if (x - s >= 12 && s > 0 && x < n) cuts.push(Math.round(x0 + (s + x) / 2)); s = -1; }
+  }
+  return cuts.slice(0, 23);
+}
+function syncModeBoxes() {
+  const pdf = S.ex.kind === 'pdf';
+  $('modeBox').hidden = !pdf;
+  $('gapBox').hidden = !(pdf && S.ex.colMode === 'gap');
+  $('splitBox').hidden = pdf;
+  $('cutBox').hidden = !(pdf && S.ex.colMode === 'lines');
+}
+function renderRuler() {
+  const e = S.ex, box = $('ruler');
+  if ($('cutBox').hidden) return;
+  const { x0, x1, n, cov } = coverage(), span = Math.max(1, x1 - x0), max = Math.max(1, ...cov);
+  const pct = x => ((x - x0) / span * 100);
+  const step = Math.max(1, Math.floor(n / 240));
+  let svg = '<svg viewBox="0 0 ' + n + ' 100" preserveAspectRatio="none" aria-hidden="true">';
+  for (let x = 0; x < n; x += step) {
+    let m = 0; for (let k = x; k < Math.min(n, x + step); k++) m = Math.max(m, cov[k]);
+    if (m) svg += '<rect x="' + x + '" y="' + (100 - 100 * m / max * 0.7 - 22) + '" width="' + step + '" height="' + (100 * m / max * 0.7) + '"/>';
+  }
+  svg += '</svg>';
+  const cuts = e.cuts.slice().sort((a, b) => a - b), bounds = [x0].concat(cuts, [x1]);
+  let html = svg;
+  for (let c = 0; c < bounds.length - 1; c++) html += '<span class="colno" style="left:' + pct((bounds[c] + bounds[c + 1]) / 2) + '%">' + (c + 1) + '</span>';
+  cuts.forEach((x, i) => { html += '<div class="cut" data-i="' + i + '" style="left:' + pct(x) + '%"><button type="button" data-del="' + i + '" aria-label="Linie ' + (i + 1) + ' löschen">×</button></div>'; });
+  box.innerHTML = html;
+}
+(function () {
+  const box = $('ruler'); let drag = null;
+  const xFrom = ev => { const r = box.getBoundingClientRect(), [x0, x1] = pdfExtent(); return Math.round(x0 + Math.min(1, Math.max(0, (ev.clientX - r.left) / r.width)) * (x1 - x0)); };
+  const refresh = () => { S.ex.cuts.sort((a, b) => a - b); renderRuler(); renderMap(); };
+  box.addEventListener('click', ev => {
+    if (ev.target.closest('.cut') || box._skip) return;
+    if (S.ex.cuts.length >= 23) { setMsg('mapMsg', 'Mehr als 23 Linien sind nicht möglich.', 'bad'); return; }
+    S.ex.cuts.push(xFrom(ev)); refresh();
+  });
+  box.addEventListener('click', ev => {
+    const d = ev.target.closest('[data-del]'); if (!d) return;
+    S.ex.cuts.sort((a, b) => a - b); S.ex.cuts.splice(+d.dataset.del, 1); refresh();
+  });
+  box.addEventListener('pointerdown', ev => {
+    const c = ev.target.closest('.cut'); if (!c || ev.target.closest('[data-del]')) return;
+    S.ex.cuts.sort((a, b) => a - b);
+    drag = { i: +c.dataset.i, moved: false }; box.setPointerCapture(ev.pointerId); ev.preventDefault();
+  });
+  box.addEventListener('pointermove', ev => {
+    if (!drag) return; drag.moved = true;
+    S.ex.cuts[drag.i] = xFrom(ev);
+    const [x0, x1] = pdfExtent(), el = box.querySelector('.cut[data-i="' + drag.i + '"]');
+    if (el) el.style.left = ((S.ex.cuts[drag.i] - x0) / Math.max(1, x1 - x0) * 100) + '%';
+  });
+  const end = ev => { if (!drag) return; const moved = drag.moved; drag = null; box._skip = true; setTimeout(() => { box._skip = false; }, 80); if (moved) refresh(); };
+  box.addEventListener('pointerup', end); box.addEventListener('pointercancel', end);
+  // Ein Zug soll keinen neuen Strich setzen
+  box.addEventListener('click', ev => { if (ev.target.closest('.cut') && !ev.target.closest('[data-del]')) ev.stopImmediatePropagation(); }, true);
+})();
+$('cutAuto').addEventListener('click', () => { S.ex.cuts = autoCuts(); renderRuler(); renderMap(); });
+$('cutClear').addEventListener('click', () => { S.ex.cuts = []; renderRuler(); renderMap(); });
+$('colMode').addEventListener('change', () => { S.ex.colMode = $('colMode').value; syncModeBoxes(); renderMap(); });
 function buildGrid() {
   const e = S.ex;
+  if (e.kind === 'pdf' && e.colMode === 'lines') {
+    const cuts = e.cuts.slice().sort((a, b) => a - b);
+    return e.lines.map(items => {
+      const cells = Array(cuts.length + 1).fill('');
+      items.forEach(i => {
+        let c = 0; while (c < cuts.length && i.x >= cuts[c]) c++;
+        cells[c] += (cells[c] ? ' ' : '') + i.s;
+      });
+      return cells.map(c => c.trim());
+    });
+  }
   if (e.kind === 'pdf') {
     const gap = Math.max(1, +$('gap').value || 8);
     return e.lines.map(items => {
@@ -351,6 +450,7 @@ function autoMap() {
 function renderMap() {
   const e = S.ex;
   $('mapBox').hidden = !e.kind; if (!e.kind) return;
+  renderRuler();
   const grid = buildGrid();
   const skip = Math.max(0, +$('skipTop').value || 0), minC = Math.max(1, +$('minCells').value || 1);
   const valid = filterRows(grid);

@@ -30,3 +30,9 @@ und daraus druckfertige QR-Etiketten erzeugen. Die App braucht kein Internet und
   Start fragt Android nach der Kamera-Erlaubnis. Ohne Erlaubnis geht es über „Foto aufnehmen“.
 - Drucken: Im Reiter „QR-Etiketten“ auf „Etiketten drucken“ tippen. Im Android-Druckdialog lässt sich auch
   „Als PDF speichern“ wählen.
+
+## PDF einlesen: Spalten selbst trennen
+
+Nach dem Auswählen einer PDF zeigt die App über der Tabelle einen Streifen mit **Spaltenlinien**. Die Linien werden automatisch gesetzt.
+Tippen Sie in den Streifen, um eine Linie zu ergänzen, ziehen Sie eine Linie, um sie zu verschieben, und tippen Sie auf das ×, um sie zu löschen.
+Die Tabelle darunter zeigt sofort, wie die Zeilen getrennt werden. Danach wählen Sie über jeder Spalte das passende Feld.
