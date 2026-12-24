@@ -4,3 +4,6 @@ build/
 app/build/
 local.properties
 app/src/main/assets/www/lib/
+
+# Automatisch gespeicherter Sitzungsstand
+.anchor/
