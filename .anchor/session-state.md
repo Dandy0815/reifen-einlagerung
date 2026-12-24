@@ -1,19 +1,21 @@
 # Session state (auto-saved — last known reality)
 
-_Updated: 2026-12-24 15:45:07_  ·  branch: `claude/amazing-gates-6qtw3l`
+_Updated: 2026-12-24 15:47:16_  ·  branch: `claude/amazing-gates-6qtw3l`
 
 ## Uncommitted changes
 ```
-?? .anchor/
+ M .anchor/session-state.md
 ```
 
 Diff stat:
 ```
-
+ .anchor/session-state.md | 19 ++-----------------
+ 1 file changed, 2 insertions(+), 17 deletions(-)
 ```
 
 ## Recent commits
 ```
+bf9143a Automatisch gespeicherten Sitzungsstand hinzufügen
 c53c9c2 PDF-Import: verstellbare Spaltenlinien zum Zuordnen der gelesenen Zeilen
 05e7cf6 Workflow: APK als Release mit direktem Download-Link
 6a0da8f Workflow: festes Ubuntu 24.04 mit vorinstalliertem Android-SDK
