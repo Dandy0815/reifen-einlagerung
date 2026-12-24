@@ -1,6 +1,6 @@
 # Session state (auto-saved — last known reality)
 
-_Updated: 2026-12-24 15:56:43_  ·  branch: `claude/amazing-gates-6qtw3l`
+_Updated: 2026-12-24 15:57:47_  ·  branch: `claude/amazing-gates-6qtw3l`
 
 ## Uncommitted changes
 ```
@@ -15,6 +15,7 @@ Diff stat:
 
 ## Recent commits
 ```
+588f379 Sitzungsstand aktualisieren
 3d8968e Sitzungsstand aktualisieren
 0876adc Sitzungsstand aktualisieren
 8fc0b8c Sitzungsstand aktualisieren
@@ -22,7 +23,6 @@ Diff stat:
 bf9143a Automatisch gespeicherten Sitzungsstand hinzufügen
 c53c9c2 PDF-Import: verstellbare Spaltenlinien zum Zuordnen der gelesenen Zeilen
 05e7cf6 Workflow: APK als Release mit direktem Download-Link
-6a0da8f Workflow: festes Ubuntu 24.04 mit vorinstalliertem Android-SDK
 ```
 
 ## Resume
