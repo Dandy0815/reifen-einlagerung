@@ -1,6 +1,6 @@
 # Session state (auto-saved — last known reality)
 
-_Updated: 2026-12-24 15:47:16_  ·  branch: `claude/amazing-gates-6qtw3l`
+_Updated: 2026-12-24 15:53:45_  ·  branch: `claude/amazing-gates-6qtw3l`
 
 ## Uncommitted changes
 ```
@@ -9,12 +9,13 @@ _Updated: 2026-12-24 15:47:16_  ·  branch: `claude/amazing-gates-6qtw3l`
 
 Diff stat:
 ```
- .anchor/session-state.md | 19 ++-----------------
- 1 file changed, 2 insertions(+), 17 deletions(-)
+ .anchor/session-state.md | 19 +------------------
+ 1 file changed, 1 insertion(+), 18 deletions(-)
 ```
 
 ## Recent commits
 ```
+35017b9 Sitzungsstand aktualisieren
 bf9143a Automatisch gespeicherten Sitzungsstand hinzufügen
 c53c9c2 PDF-Import: verstellbare Spaltenlinien zum Zuordnen der gelesenen Zeilen
 05e7cf6 Workflow: APK als Release mit direktem Download-Link
